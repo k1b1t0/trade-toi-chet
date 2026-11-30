@@ -32,22 +32,22 @@
 ## 3. Lộ Trình Các Bước Thực Hiện Chi Tiết (Step-by-Step Checklist)
 
 ### Bước 1: Chuẩn bị Tập Đặc trưng & Chia Temporal Split (Chống Look-ahead Bias)
-- [ ] Đọc `data/processed/features_all.parquet`.
-- [ ] Định nghĩa danh sách các cột `FEATURE_COLS` (chỉ dùng các chỉ báo **tỷ lệ `%` không đơn vị / đã chuẩn hóa** theo chuẩn `sma-zoomcamp`; loại bỏ các cột định danh `date, ticker, sector, split`, giá thô & chỉ báo đơn vị VNĐ tuyệt đối `open, high, low, close, volume, sma_10, sma_20, sma_50, ema_12, ema_26, atr_14, macd, macd_signal, macd_hist`, và các cột nhãn `target_return_10d, target_class, max_high_next_10d, min_low_next_10d`).
-- [ ] Tách dữ liệu theo cột `split` theo **quy trình 1-Pass + Purge 10 phiên cuối `train`** (0% data leak, gọn đúng chuẩn `sma-zoomcamp`):
+- [x] Đọc `data/processed/features_all.parquet`.
+- [x] Định nghĩa danh sách các cột `FEATURE_COLS` (chỉ dùng các chỉ báo **tỷ lệ `%` không đơn vị / đã chuẩn hóa** theo chuẩn `sma-zoomcamp`; loại bỏ các cột định danh `date, ticker, sector, split`, giá thô & chỉ báo đơn vị VNĐ tuyệt đối `open, high, low, close, volume, sma_10, sma_20, sma_50, ema_12, ema_26, atr_14, macd, macd_signal, macd_hist`, và các cột nhãn `target_return_10d, target_class, max_high_next_10d, min_low_next_10d`).
+- [x] Tách dữ liệu theo cột `split` theo **quy trình 1-Pass + Purge 10 phiên cuối `train`** (0% data leak, gọn đúng chuẩn `sma-zoomcamp`):
   - `train_df = df[df['split'] == 'train']` → **Purge bỏ 10 phiên cuối cùng của mỗi mã trong `train_df`** (vì nhãn `target_return_10d` của 10 phiên cuối 2023 dùng giá đầu 01/2024 của tập Validation).
   - `val_df = df[df['split'] == 'validation']` (2024 — dùng để so sánh và cho Phần 4 quét chọn ngưỡng $\tau^*$).
   - `test_df = df[df['split'] == 'test']` (2025–2026 — khóa kín, chỉ dự báo đánh giá cuối cùng).
-- [ ] Fit `SimpleImputer`, `StandardScaler` và toàn bộ mô hình **chỉ 1 lần trên `train_df` đã purge**, sau đó `.transform()` & `.predict()` ra cả `val_df` và `test_df`.
+- [x] Fit `SimpleImputer`, `StandardScaler` và toàn bộ mô hình **chỉ 1 lần trên `train_df` đã purge**, sau đó `.transform()` & `.predict()` ra cả `val_df` và `test_df`.
 
 ### Bước 2: Huấn luyện Nhánh 1 — Dự báo Lợi nhuận (`Regression` — Đối sánh Paper PLOS ONE 2025)
-- [ ] Nhãn mục tiêu: `y_reg = target_return_10d`.
-- [ ] Huấn luyện 3 mô hình:
+- [x] Nhãn mục tiêu: `y_reg = target_return_10d`.
+- [x] Huấn luyện 3 mô hình:
   1. `LinearRegression` (tương ứng mô hình `GLM` trong Paper PLOS ONE 2025).
   2. `RandomForestRegressor` (tương ứng mô hình `RF` trong Paper PLOS ONE 2025).
   3. `LGBMRegressor` / `HistGradientBoostingRegressor` (tương ứng mô hình quán quân `F-DEA-GBT` trong Paper PLOS ONE 2025).
-- [ ] Dự báo trên tập Validation & Test, lưu vào 3 cột: `pred_reg_linear`, `pred_reg_rf`, `pred_reg_lgbm`.
-- [ ] Tính bộ chỉ số trên tập Test: `RMSE`, `MAE`, `sMAPE` (tránh chia cho 0 khi `target_return_10d == 0`), `R2` và hệ số tương quan Pearson giữa lợi nhuận dự báo và thực tế.
+- [x] Dự báo trên tập Validation & Test, lưu vào 3 cột: `pred_reg_linear`, `pred_reg_rf`, `pred_reg_lgbm`.
+- [x] Tính bộ chỉ số trên tập Test: `RMSE`, `MAE`, `sMAPE` (tránh chia cho 0 khi `target_return_10d == 0`), `R2` và hệ số tương quan Pearson giữa lợi nhuận dự báo và thực tế.
 
 ### Bước 3: Huấn luyện Nhánh 2 — Phân loại Xu hướng (`Classification & SOTA` — Đối sánh Paper PLOS ONE 2025)
 - [ ] Nhãn mục tiêu: `y_clf = target_class` (`1` nếu lợi nhuận 10 phiên $> +1.5\%$, ngược lại `0`).
