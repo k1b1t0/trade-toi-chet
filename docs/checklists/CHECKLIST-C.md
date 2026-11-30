@@ -50,14 +50,14 @@
 - [x] Tính bộ chỉ số trên tập Test: `RMSE`, `MAE`, `sMAPE` (tránh chia cho 0 khi `target_return_10d == 0`), `R2` và hệ số tương quan Pearson giữa lợi nhuận dự báo và thực tế.
 
 ### Bước 3: Huấn luyện Nhánh 2 — Phân loại Xu hướng (`Classification & SOTA` — Đối sánh Paper PLOS ONE 2025)
-- [ ] Nhãn mục tiêu: `y_clf = target_class` (`1` nếu lợi nhuận 10 phiên $> +1.5\%$, ngược lại `0`).
-- [ ] Huấn luyện 5 mô hình và trích xuất xác suất Lớp 1 bằng `.predict_proba(X)[:, 1]`:
+- [x] Nhãn mục tiêu: `y_clf = target_class` (`1` nếu lợi nhuận 10 phiên $> +1.5\%$, ngược lại `0`).
+- [x] Huấn luyện 5 mô hình và trích xuất xác suất Lớp 1 bằng `.predict_proba(X)[:, 1]`:
   1. `LogisticRegression` $\to$ lưu cột `proba_logistic`.
   2. `DecisionTreeClassifier(max_depth=10)` $\to$ lưu cột `proba_dt`.
   3. `RandomForestClassifier(n_estimators=100, max_depth=13)` $\to$ lưu cột `proba_rf`.
   4. `LGBMClassifier(n_estimators=150, max_depth=8, learning_rate=0.05)` $\to$ lưu cột `proba_lgbm`.
   5. `MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=200, early_stopping=True)` $\to$ lưu cột `proba_mlp_sota`.
-- [ ] Tính bộ chỉ số trên tập Test cho cả 5 mô hình:
+- [x] Tính bộ chỉ số trên tập Test cho cả 5 mô hình:
   - `Accuracy`
   - `Precision @ threshold 0.50` và `Precision @ threshold 0.55`
   - `Recall @ threshold 0.55` và `F1-Score @ threshold 0.55`

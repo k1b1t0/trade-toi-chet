@@ -4,7 +4,16 @@ bao gom rmse, mae, smape an toan chia cho 0, r2 va tuong quan pearson.
 """
 
 import numpy as np
-from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    mean_absolute_error,
+    precision_score,
+    r2_score,
+    recall_score,
+    roc_auc_score,
+    root_mean_squared_error,
+)
 
 
 def compute_smape(
@@ -40,4 +49,22 @@ def evaluate_regression_metrics(
         "smape": compute_smape(y_true, y_pred),
         "r2": float(r2_score(y_true, y_pred)),
         "pearson_corr": compute_pearson_corr(y_true, y_pred),
+    }
+
+
+def evaluate_classification_metrics(
+    y_true: np.ndarray,
+    y_proba: np.ndarray,
+) -> dict[str, float]:
+    """tinh day du bo chi so danh gia phan loai tai nguong 0.50 va 0.55."""
+    pred_50 = (y_proba >= 0.50).astype(int)
+    pred_55 = (y_proba >= 0.55).astype(int)
+    auc = 0.5 if len(np.unique(y_true)) < 2 else float(roc_auc_score(y_true, y_proba))
+    return {
+        "accuracy": float(accuracy_score(y_true, pred_50)),
+        "precision_at_50": float(precision_score(y_true, pred_50, zero_division=0)),
+        "precision_at_55": float(precision_score(y_true, pred_55, zero_division=0)),
+        "recall_at_55": float(recall_score(y_true, pred_55, zero_division=0)),
+        "f1_at_55": float(f1_score(y_true, pred_55, zero_division=0)),
+        "roc_auc": auc,
     }
