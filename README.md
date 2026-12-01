@@ -68,5 +68,6 @@ ruff check src/ tests/ && uvx ty check --python .venv src/ tests/ && uv run pyte
 - **Phân hệ đã hoàn thành**:
   - Phân hệ 01 (Ingestion): [docs/modules/01-ingestion.md](docs/modules/01-ingestion.md) | [notebooks/01_data_crawling.ipynb](notebooks/01_data_crawling.ipynb)
   - Phân hệ 03 (Modeling & SOTA): [docs/modules/03-modeling.md](docs/modules/03-modeling.md) | [notebooks/03_modeling_sota.ipynb](notebooks/03_modeling_sota.ipynb)
+  - Phân hệ 04 (Backtesting & T+3 Simulation): [docs/modules/04-backtesting.md](docs/modules/04-backtesting.md) | [notebooks/04_backtest_sim.ipynb](notebooks/04_backtest_sim.ipynb)
 - **Kiến trúc & Hợp đồng**: [API_CONTRACTS.md](docs/architecture/API_CONTRACTS.md) | [PLAN.md](docs/architecture/PLAN.md) | [FLOW.md](docs/architecture/FLOW.md) | [SOTA_PAPERS.md](docs/architecture/SOTA_PAPERS.md)
 - **Checklists triển khai**: [CHECKLIST.md](docs/checklists/CHECKLIST.md) (`CHECKLIST-A` → `CHECKLIST-E`)
