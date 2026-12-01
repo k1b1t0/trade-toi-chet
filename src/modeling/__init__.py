@@ -3,8 +3,6 @@ sub-package modeling: huan luyen mo hinh hoc may va doi sanh voi paper sota.
 xuat ban cac ham chuan bi du lieu, tien xu ly va huan luyen he thong.
 """
 
-from pathlib import Path
-
 from src.modeling.classification import (
     ClassificationResult,
     build_classification_models,
@@ -12,6 +10,7 @@ from src.modeling.classification import (
 )
 from src.modeling.constants import (
     FEATURE_COLS,
+    FEATURE_GROUP_MAP,
     METADATA_COLS,
     PURGE_WINDOW_SESSIONS,
     TARGET_CLF_COL,
@@ -21,6 +20,13 @@ from src.modeling.dataset import (
     load_feature_dataset,
     purge_train_tail,
     split_temporal_dataset,
+)
+from src.modeling.exporter import (
+    BENCHMARK_COLS,
+    build_feature_importance_dataframe,
+    build_predictions_dataframe,
+    build_sota_benchmark_dataframe,
+    train_and_evaluate_all_models,
 )
 from src.modeling.metrics import (
     evaluate_classification_metrics,
@@ -37,14 +43,10 @@ from src.modeling.regression import (
     train_and_evaluate_regression,
 )
 
-
-def train_and_evaluate_all_models(features_path: Path, processed_dir: Path) -> None:
-    """entrypoint huan luyen toan bo mo hinh theo hop dong api_contracts."""
-    raise NotImplementedError("Step 3 completed: regression and classification models ready.")
-
-
 __all__ = [
+    "BENCHMARK_COLS",
     "FEATURE_COLS",
+    "FEATURE_GROUP_MAP",
     "METADATA_COLS",
     "PURGE_WINDOW_SESSIONS",
     "TARGET_CLF_COL",
@@ -54,7 +56,10 @@ __all__ = [
     "DatasetBundle",
     "RegressionResult",
     "build_classification_models",
+    "build_feature_importance_dataframe",
+    "build_predictions_dataframe",
     "build_regression_models",
+    "build_sota_benchmark_dataframe",
     "evaluate_classification_metrics",
     "evaluate_regression_metrics",
     "load_feature_dataset",
