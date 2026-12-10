@@ -18,3 +18,6 @@ models/*.pkl
 data/tradetoichet.db
 *.tmp
 *.log
+
+# Derived pipeline artifacts (regenerate with: uv run python main.py --mode mock)
+data/processed/
