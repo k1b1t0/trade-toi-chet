@@ -12,12 +12,17 @@
 TradeToiChet/
 ├── README.md                     # Hướng dẫn cài đặt & tái lập pipeline
 ├── AGENTS.md                     # Bản đồ hệ thống, quy chuẩn code & DoD
+├── main.py                       # [05] CLI chạy tự động toàn pipeline (mock/offline/live)
 ├── pyproject.toml                # Quản lý phụ thuộc bằng uv
 ├── docs/
 │   ├── architecture/             # PLAN, STRUCTURE, FLOW, API_CONTRACTS, SOTA_PAPERS
 │   ├── checklists/               # CHECKLIST.md và CHECKLIST-A..E.md
 │   ├── modules/                  # Tài liệu kỹ thuật từng phân hệ (01-ingestion.md, ...)
+│   ├── report_outline.md         # [05] Khung báo cáo PDF 6 chương
+│   ├── slide_outline.md          # [05] Khung slide bảo vệ 15 phút
 │   └── papers/                   # Bài báo tham khảo (PLOS ONE 2025, Nature 2024)
+├── scripts/
+│   └── generate_mock_data.py     # [Dùng chung] Sinh 9 file dữ liệu mẫu đúng 100% Schema Contract
 ├── src/
 │   ├── config.py                 # Hằng số dùng chung (VN30, mốc ngày, phí & thuế HOSE)
 │   ├── ingestion/                # [01] Giá OHLCV, vĩ mô, cào CafeF & sentiment TF-IDF
@@ -30,7 +35,7 @@ TradeToiChet/
 └── data/
     ├── raw/                      # prices, macro, news_sentiment, sentiment_labels (.parquet)
     ├── models/                   # sentiment_tfidf.joblib (fit <= 2023-12-31, leak-free)
-    └── processed/                # Đầu ra của Phân hệ 02–04
+    └── processed/                # Đầu ra của Phân hệ 02–04 (tái lập bằng --mode mock)
 ```
 
 > **Lưu ý**: File cache cục bộ `data/tradetoichet.db` được đưa vào `.gitignore` để giữ repo nhẹ; toàn bộ dataset chuẩn đầu ra đã có sẵn trong `data/raw/` và `data/models/`.
@@ -63,11 +68,33 @@ ruff check src/ tests/ && uvx ty check --python .venv src/ tests/ && uv run pyte
 
 ---
 
-## 3. Tài Liệu Chính
+## 3. Chạy Pipeline Tự Động & Web Dashboard
+
+```bash
+# 1. Chạy pipeline đầu-cuối bằng 1 lệnh duy nhất (mặc định: offline — an toàn demo bảo vệ)
+uv run python main.py --mode offline   # B (fallback mock) -> C train 8 models -> D backtest ~36s
+
+# 2. Sinh nhanh 9 file dữ liệu mẫu đúng 100% Schema Contract (~1 giây, cho lần chạy đầu tiên)
+uv run python main.py --mode mock      # hoặc: uv run python -m scripts.generate_mock_data
+
+# 3. Kéo dữ liệu mới nhất từ API + CafeF rồi chạy toàn bộ pipeline
+uv run python main.py --mode live
+
+# 4. Mở Web Dashboard 5 Tabs (Thu thập -> EDA/Đồ thị -> ML/SOTA -> T+2.5 -> Khuyến nghị)
+uv run streamlit run src/dashboard/app.py
+```
+
+> **Lưu ý**: `data/processed/` là artifact tái lập được (đã đưa vào `.gitignore`) — sau khi clone repo, hãy chạy bước 2 trước khi mở dashboard lần đầu.
+
+---
+
+## 4. Tài Liệu Chính
 
 - **Phân hệ đã hoàn thành**:
   - Phân hệ 01 (Ingestion): [docs/modules/01-ingestion.md](docs/modules/01-ingestion.md) | [notebooks/01_data_crawling.ipynb](notebooks/01_data_crawling.ipynb)
   - Phân hệ 03 (Modeling & SOTA): [docs/modules/03-modeling.md](docs/modules/03-modeling.md) | [notebooks/03_modeling_sota.ipynb](notebooks/03_modeling_sota.ipynb)
   - Phân hệ 04 (Backtesting & T+3 Simulation): [docs/modules/04-backtesting.md](docs/modules/04-backtesting.md) | [notebooks/04_backtest_sim.ipynb](notebooks/04_backtest_sim.ipynb)
+  - Phân hệ 05 (Dashboard & Automation): [docs/modules/05-dashboard.md](docs/modules/05-dashboard.md) | Web App `src/dashboard/app.py` | Pipeline `main.py`
+- **Báo cáo & Slide**: [report_outline.md](docs/report_outline.md) (PDF 6 chương) | [slide_outline.md](docs/slide_outline.md) (bảo vệ 15 phút)
 - **Kiến trúc & Hợp đồng**: [API_CONTRACTS.md](docs/architecture/API_CONTRACTS.md) | [PLAN.md](docs/architecture/PLAN.md) | [FLOW.md](docs/architecture/FLOW.md) | [SOTA_PAPERS.md](docs/architecture/SOTA_PAPERS.md)
 - **Checklists triển khai**: [CHECKLIST.md](docs/checklists/CHECKLIST.md) (`CHECKLIST-A` → `CHECKLIST-E`)
