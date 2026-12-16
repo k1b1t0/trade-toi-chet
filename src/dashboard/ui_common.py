@@ -29,13 +29,19 @@ def format_vnd(value: float) -> str:
     return f"{value:,.0f} ₫".replace(",", ".")
 
 
+def format_stock_price_vnd(price: float) -> str:
+    """dinh dang gia co phieu (don vi nghin dong tu entrade) sang vnd."""
+    vnd_val = price * 1_000.0 if 0.0 < price < 1_000.0 else price
+    return format_vnd(vnd_val)
+
+
 def format_pct(value: float, digits: int = 2) -> str:
     """dinh dang ti le phan tram co dau cham nghin."""
     return f"{value:,.{digits}f}%".replace(",", ".")
 
 
 def select_champion(tuning: pd.DataFrame | None) -> tuple[str, float]:
-    """chon model quan quan + nguong toi uu tu threshold_tuning (dung lai logic nguoi d)."""
+    """chon model quan quan + nguong toi uu tu threshold_tuning (dung lai logic phan he 04)."""
     if tuning is None or tuning.empty:
         return "proba_lgbm", DEFAULT_THRESHOLD
     return select_optimal_model_and_threshold(tuning)

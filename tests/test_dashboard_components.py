@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 
 from src.dashboard import tab1_market_news, tab2_eda_graph, tab3_modeling_sota
 from src.dashboard.network_graph import build_network_figure
-from src.dashboard.ui_common import format_pct, format_vnd
+from src.dashboard.ui_common import format_pct, format_stock_price_vnd, format_vnd
 
 
 def test_tab1_candlestick_and_news_styler() -> None:
@@ -96,4 +96,6 @@ def test_tab3_split_benchmark_and_importance() -> None:
 def test_format_helpers() -> None:
     """dinh dang tien vnd va phan tram theo quy tac tieng viet."""
     assert format_vnd(1_000_000.0) == "1.000.000 ₫"
+    assert format_stock_price_vnd(43.99) == "43.990 ₫"
+    assert format_stock_price_vnd(43_990.0) == "43.990 ₫"
     assert format_pct(18.3792) == "18.38%"

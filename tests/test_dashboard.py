@@ -73,6 +73,11 @@ def test_tab5_rank_signals_and_champion() -> None:
 
     assert select_champion(None) == ("proba_lgbm", 0.55)
 
+    live_no_sent = live.drop(columns=["sentiment_score"])
+    styler = tab5_signals._style_signal_table(live_no_sent, "proba_lgbm")
+    assert "Cảm xúc" not in styler.data.columns
+    assert "Giá đóng cửa" in styler.data.columns
+
 
 @pytest.mark.skipif(
     not (DATA_PROCESSED_DIR / "features_all.parquet").exists(),
