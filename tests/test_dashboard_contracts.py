@@ -77,7 +77,7 @@ def test_mock_graph_outputs_contract(tmp_path: Path) -> None:
 
 
 def test_mock_model_outputs_contract(tmp_path: Path) -> None:
-    """predictions + benchmark + importance khop schema muc 4 cua nguoi c that."""
+    """predictions + benchmark + importance khop schema muc 4 cua phan he 03."""
     from scripts.mock_model_outputs import (
         PRED_PROBA_COLS,
         PREDICTION_SCHEMA_COLS,

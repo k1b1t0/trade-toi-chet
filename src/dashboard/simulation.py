@@ -51,7 +51,7 @@ def run_interactive_simulation(
     stop_loss: float,
     take_profit: float,
 ) -> tuple[dict[str, float], pd.DataFrame]:
-    """goi truc tiep engine simulate_strategy cua nguoi d cho slider tab 4."""
+    """goi truc tiep engine simulate_strategy cua phan he 04 cho slider tab 4."""
     return simulate_strategy(
         df_pred,
         df_prices,
