@@ -27,7 +27,7 @@ jobs:
         run: uv sync
 
       - name: Run Ruff Lint
-        run: uv run ruff check src/ tests/ scripts/ main.py
+        run: uvx ruff check src/ tests/ scripts/ main.py
 
       - name: Run Ty Type Check
         run: uvx ty check --python .venv src/ tests/ scripts/ main.py
