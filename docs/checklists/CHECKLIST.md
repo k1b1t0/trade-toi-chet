@@ -25,9 +25,9 @@
 ### Mốc 1: Phát triển Độc lập & Song song theo Sub-packages
 - [x] **Phân hệ 01 (`src/ingestion/`)**: Kéo giá 30 mã VN30 + VN-Index (Entrade/DNSE), vĩ mô (Yahoo Finance `VND=X` + SBV) và cào tin CafeF kèm `pub_time` + model cảm xúc leak-free (`<= 2023-12-31`).
 - [ ] **Phân hệ 02 (`src/processing/`)**: Ghép bảng, làm sạch OHLC vector hóa, tính 25+ biến kỹ thuật không đơn vị, giữ 10 phiên cuối (`split='live'`), PCA/K-Means và Đồ thị PageRank (`<= 2024-12-31`).
-- [ ] **Phân hệ 03 (`src/modeling/`)**: Huấn luyện 1-Pass (purge 10 phiên cuối `train`) gồm Regression 3 models + Classification 5 models (`Logistic`, `DT`, `RF`, `LightGBM`, `MLP`), đối sánh `PLOS ONE 2025` và xuất `sota_benchmark.csv` (dùng `sMAPE`).
-- [ ] **Phân hệ 04 (`src/backtesting/`)**: Quét ngưỡng trên `validation` (đã purge 10 phiên cuối 2024), mô phỏng 6 chiến lược trên `test` (khớp `open_{t+1}`, T+3 xấp xỉ T+2.5, max 10 slot) và export `simulate_strategy()`.
-- [ ] **Phân hệ 05 (`src/dashboard/app.py` & `main.py`)**: 5 Tabs tương tác và pipeline chạy tự động (`--mode offline` / `--mode live`).
+- [x] **Phân hệ 03 (`src/modeling/`)**: Huấn luyện 1-Pass (purge 10 phiên cuối `train`) gồm Regression 3 models + Classification 5 models (`Logistic`, `DT`, `RF`, `LightGBM`, `MLP`), đối sánh `PLOS ONE 2025` và xuất `sota_benchmark.csv` (dùng `sMAPE`).
+- [x] **Phân hệ 04 (`src/backtesting/`)**: Quét ngưỡng trên `validation` (đã purge 10 phiên cuối 2024), mô phỏng 6 chiến lược trên `test` (khớp `open_{t+1}`, T+3 xấp xỉ T+2.5, max 10 slot) và export `simulate_strategy()`.
+- [x] **Phân hệ 05 (`src/dashboard/app.py` & `main.py`)**: 5 Tabs tương tác và pipeline chạy tự động (`--mode offline` / `--mode live`).
 
 ### Mốc 2: Ghép nối Dữ liệu Thật & Chạy Thực Nghiệm
 - [x] **Phân hệ 01** bàn giao `data/raw/{prices,news_sentiment,macro,sentiment_labels}.parquet` + `sentiment_tfidf.joblib` và chạy sạch `notebooks/01_data_crawling.ipynb`.
