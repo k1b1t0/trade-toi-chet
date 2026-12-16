@@ -72,7 +72,7 @@ ruff check src/ tests/ && uvx ty check --python .venv src/ tests/ && uv run pyte
 
 ```bash
 # 1. Chạy pipeline đầu-cuối bằng 1 lệnh duy nhất (mặc định: offline — an toàn demo bảo vệ)
-uv run python main.py --mode offline   # B (fallback mock) -> C train 8 models -> D backtest ~36s
+uv run python main.py --mode offline   # B (processing) -> C (8 models) -> D (backtest) ~45s
 
 # 2. Sinh nhanh 9 file dữ liệu mẫu đúng 100% Schema Contract (~1 giây, cho lần chạy đầu tiên)
 uv run python main.py --mode mock      # hoặc: uv run python -m scripts.generate_mock_data
@@ -92,6 +92,7 @@ uv run streamlit run src/dashboard/app.py
 
 - **Phân hệ đã hoàn thành**:
   - Phân hệ 01 (Ingestion): [docs/modules/01-ingestion.md](docs/modules/01-ingestion.md) | [notebooks/01_data_crawling.ipynb](notebooks/01_data_crawling.ipynb)
+  - Phân hệ 02 (Processing, PCA & PageRank): [docs/modules/02-processing.md](docs/modules/02-processing.md) | [notebooks/02_eda_and_graph.ipynb](notebooks/02_eda_and_graph.ipynb)
   - Phân hệ 03 (Modeling & SOTA): [docs/modules/03-modeling.md](docs/modules/03-modeling.md) | [notebooks/03_modeling_sota.ipynb](notebooks/03_modeling_sota.ipynb)
   - Phân hệ 04 (Backtesting & T+3 Simulation): [docs/modules/04-backtesting.md](docs/modules/04-backtesting.md) | [notebooks/04_backtest_sim.ipynb](notebooks/04_backtest_sim.ipynb)
   - Phân hệ 05 (Dashboard & Automation): [docs/modules/05-dashboard.md](docs/modules/05-dashboard.md) | Web App `src/dashboard/app.py` | Pipeline `main.py`

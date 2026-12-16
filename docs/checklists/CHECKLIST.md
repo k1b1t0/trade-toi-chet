@@ -24,20 +24,20 @@
 
 ### Mốc 1: Phát triển Độc lập & Song song theo Sub-packages
 - [x] **Phân hệ 01 (`src/ingestion/`)**: Kéo giá 30 mã VN30 + VN-Index (Entrade/DNSE), vĩ mô (Yahoo Finance `VND=X` + SBV) và cào tin CafeF kèm `pub_time` + model cảm xúc leak-free (`<= 2023-12-31`).
-- [ ] **Phân hệ 02 (`src/processing/`)**: Ghép bảng, làm sạch OHLC vector hóa, tính 25+ biến kỹ thuật không đơn vị, giữ 10 phiên cuối (`split='live'`), PCA/K-Means và Đồ thị PageRank (`<= 2024-12-31`).
+- [x] **Phân hệ 02 (`src/processing/`)**: Ghép bảng, làm sạch OHLC vector hóa, tính 25+ biến kỹ thuật không đơn vị, giữ 10 phiên cuối (`split='live'`), PCA/K-Means và Đồ thị PageRank (`<= 2024-12-31`).
 - [x] **Phân hệ 03 (`src/modeling/`)**: Huấn luyện 1-Pass (purge 10 phiên cuối `train`) gồm Regression 3 models + Classification 5 models (`Logistic`, `DT`, `RF`, `LightGBM`, `MLP`), đối sánh `PLOS ONE 2025` và xuất `sota_benchmark.csv` (dùng `sMAPE`).
 - [x] **Phân hệ 04 (`src/backtesting/`)**: Quét ngưỡng trên `validation` (đã purge 10 phiên cuối 2024), mô phỏng 6 chiến lược trên `test` (khớp `open_{t+1}`, T+3 xấp xỉ T+2.5, max 10 slot) và export `simulate_strategy()`.
 - [x] **Phân hệ 05 (`src/dashboard/app.py` & `main.py`)**: 5 Tabs tương tác và pipeline chạy tự động (`--mode offline` / `--mode live`).
 
 ### Mốc 2: Ghép nối Dữ liệu Thật & Chạy Thực Nghiệm
 - [x] **Phân hệ 01** bàn giao `data/raw/{prices,news_sentiment,macro,sentiment_labels}.parquet` + `sentiment_tfidf.joblib` và chạy sạch `notebooks/01_data_crawling.ipynb`.
-- [ ] **Phân hệ 02** bàn giao `features_all.parquet`, `clusters_pca.csv`, `graph_pagerank.csv` và chạy sạch `notebooks/02_eda_and_graph.ipynb`.
-- [ ] **Phân hệ 03** bàn giao `predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv` và chạy sạch `notebooks/03_modeling_sota.ipynb`.
-- [ ] **Phân hệ 04** bàn giao `threshold_tuning.csv`, `backtest_summary.csv`, `equity_curve.parquet` và chạy sạch `notebooks/04_backtest_sim.ipynb`.
+- [x] **Phân hệ 02** bàn giao `features_all.parquet`, `clusters_pca.csv`, `graph_pagerank.csv` và chạy sạch `notebooks/02_eda_and_graph.ipynb`.
+- [x] **Phân hệ 03** bàn giao `predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv` và chạy sạch `notebooks/03_modeling_sota.ipynb`.
+- [x] **Phân hệ 04** bàn giao `threshold_tuning.csv`, `backtest_summary.csv`, `equity_curve.parquet` và chạy sạch `notebooks/04_backtest_sim.ipynb`.
 
 ### Mốc 3: Kiểm tra Tiêu chuẩn Điểm 9.5 & Đóng gói Nộp bài
 - [x] **Tiêu chí 1 (Web Crawling - Bài L2)**: Notebook 01 & `news_sentiment.parquet` chứa tin tức CafeF thực tế kèm `pub_time` và điểm cảm xúc leak-free.
-- [ ] **Tiêu chí 2 (EDA, PCA/K-Means & PageRank - Bài L3, L4, L10-11)**: Notebook 02 & Tab 2 Streamlit có biểu đồ phân cụm 30 mã VN30 và đồ thị mạng lưới tương quan PageRank.
-- [ ] **Tiêu chí 3 (Đối sánh SOTA - Bài L7, L12)**: Notebook 03, Tab 3 Streamlit và Chương 4 Báo cáo có bảng đối sánh thực nghiệm với `PLOS ONE (2025)` (nhắc thêm `Nature 2024` ở Related Work).
-- [ ] **Tiêu chí 4 (Đánh giá Đa chiều & Thực chiến T+3/T+2.5)**: Notebook 04 & Tab 4 Streamlit có đủ ML metrics (`RMSE`, `MAE`, `sMAPE`, `Precision`, `F1`, `ROC-AUC`) và Financial metrics (`CAGR`, `Sharpe`, `Sortino`, `Max Drawdown`, `Win Rate`).
-- [ ] **Tiêu chí 5 (Web App & DoD)**: `ruff check`, `ty check`, `uv run pytest -v` PASS 100%; `uv run streamlit run src/dashboard/app.py` hiển thị đẹp cả 5 Tabs.
+- [x] **Tiêu chí 2 (EDA, PCA/K-Means & PageRank - Bài L3, L4, L10-11)**: Notebook 02 & Tab 2 Streamlit có biểu đồ phân cụm 30 mã VN30 và đồ thị mạng lưới tương quan PageRank.
+- [x] **Tiêu chí 3 (Đối sánh SOTA - Bài L7, L12)**: Notebook 03, Tab 3 Streamlit và Chương 4 Báo cáo có bảng đối sánh thực nghiệm với `PLOS ONE (2025)` (nhắc thêm `Nature 2024` ở Related Work).
+- [x] **Tiêu chí 4 (Đánh giá Đa chiều & Thực chiến T+3/T+2.5)**: Notebook 04 & Tab 4 Streamlit có đủ ML metrics (`RMSE`, `MAE`, `sMAPE`, `Precision`, `F1`, `ROC-AUC`) và Financial metrics (`CAGR`, `Sharpe`, `Sortino`, `Max Drawdown`, `Win Rate`).
+- [x] **Tiêu chí 5 (Web App & DoD)**: `ruff check`, `ty check`, `uv run pytest -v` PASS 100%; `uv run streamlit run src/dashboard/app.py` hiển thị đẹp cả 5 Tabs.
