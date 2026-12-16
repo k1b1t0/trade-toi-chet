@@ -1,5 +1,5 @@
 """
-du lieu gia lap bang sota_benchmark.csv: 8 dong metric theo dung ten mo hinh cua nguoi c.
+du lieu gia lap bang sota_benchmark.csv: 8 dong metric theo dung ten mo hinh cua phan he 03.
 """
 
 

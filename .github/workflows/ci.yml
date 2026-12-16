@@ -26,6 +26,12 @@ jobs:
       - name: Install Dependencies
         run: uv sync
 
+      - name: Run Ruff Lint
+        run: uvx ruff check src/ tests/ scripts/ main.py
+
+      - name: Run Ty Type Check
+        run: uvx ty check --python .venv src/ tests/ scripts/ main.py
+
       - name: Check Python Syntax & Compilation
         run: uv run python -m compileall src/ tests/
 

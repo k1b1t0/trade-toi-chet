@@ -132,7 +132,7 @@ Chứa toàn bộ các dòng của tập `"validation"` và `"test"` từ `featu
 ### 4.2. File `data/processed/sota_benchmark.csv`
 Bảng tổng hợp kết quả đánh giá mô hình trên tập Test để hiển thị lên Tab 3 của Streamlit và đưa thẳng vào Báo cáo PDF.
 - **Các cột**:
-  `model_name`, `task_type` (`"Regression"` hoặc `"Classification"`), `paper_reference` (VD: `"Baseline (L7)"`, `"PLOS ONE 2025 SOTA"`), `rmse`, `mae`, `smape`, `r2`, `accuracy`, `precision_at_50`, `precision_at_55`, `recall_at_55`, `f1_at_55`, `roc_auc`, `train_time_sec`.
+  `model_name`, `task_type` (`"Regression"` hoặc `"Classification"`), `paper_reference` (VD: `"Baseline (L7)"`, `"PLOS ONE 2025 SOTA"`), `rmse`, `mae`, `smape`, `r2`, `pearson_corr`, `accuracy`, `precision_at_50`, `precision_at_55`, `recall_at_55`, `f1_at_55`, `roc_auc`, `train_time_sec`.
 
 ### 4.3. File `data/processed/feature_importance.csv`
 - **Các cột**: `feature_name`, `importance_rf`, `importance_lgbm`, `feature_group` (`"Technical"`, `"Macro"`, `"Sentiment"`, `"LagReturn"`, `"Volume"`, `"Seasonality"`).

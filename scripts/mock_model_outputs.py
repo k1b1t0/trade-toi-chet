@@ -41,7 +41,7 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 def build_mock_predictions(features: pd.DataFrame) -> pd.DataFrame:
-    """ghep du bao gia lap cho 3 tap validation/test/live theo dung schema cua nguoi c."""
+    """ghep du bao gia lap cho 3 tap validation/test/live theo dung schema cua phan he 03."""
     base = features[features["split"].isin(["validation", "test", "live"])].copy()
     pred = base[METADATA_COLS].copy()
 

@@ -9,7 +9,7 @@ from pandas.io.formats.style import Styler
 from src.backtesting.constants import DEFAULT_STOP_LOSS, DEFAULT_TAKE_PROFIT
 from src.dashboard.ui_common import (
     MOCK_HINT,
-    format_vnd,
+    format_stock_price_vnd,
     render_missing_warning,
     select_champion,
 )
@@ -56,19 +56,15 @@ def _sentiment_label(score: float) -> str:
 def _style_signal_table(live: pd.DataFrame, proba_col: str) -> Styler:
     """lam dep bang xep hang tin hieu: gradient xac suat va dinh dang gia."""
     frame = live.sort_values(proba_col, ascending=False).copy()
-    rename_map = {
-        "ticker": "Mã", "sector": "Ngành", "close": "Giá đóng cửa",
-        "sentiment_score": "Cảm xúc",
-    }
+    rename_map = {"ticker": "Mã", "sector": "Ngành", "close": "Giá đóng cửa"}
+    formats: dict[str, object] = {"Giá đóng cửa": format_stock_price_vnd, "Xác suất mua": "{:.1%}"}
+    if "sentiment_score" in frame.columns:
+        rename_map["sentiment_score"] = "Cảm xúc"
+        formats["Cảm xúc"] = "{:.2f}"
+    frame["Xác suất mua"] = frame[proba_col].to_numpy()
     frame = frame.rename(columns=rename_map)
-    frame["Xác suất mua"] = live.sort_values(proba_col, ascending=False)[proba_col].to_numpy()
-    formats = {"Giá đóng cửa": format_vnd, "Xác suất mua": "{:.1%}", "Cảm xúc": "{:.2f}"}
-    return (
-        frame[list(rename_map.values()) + ["Xác suất mua"]]
-        .style.background_gradient(cmap="Greens", subset=["Xác suất mua"])
-        .format(formats)
-        .hide(axis="index")
-    )
+    cols = list(rename_map.values()) + ["Xác suất mua"]
+    return frame[cols].style.background_gradient(cmap="Greens", subset=["Xác suất mua"]).format(formats).hide(axis="index")
 
 
 def render(
@@ -104,10 +100,10 @@ def render(
             proba = float(row[champion_col])
             st.metric(f"#{idx + 1} · {row['ticker']}", f"{proba:.1%}")
             st.markdown(f"Ngành: **{row['sector']}**")
-            st.markdown(f"Giá đóng cửa: **{format_vnd(float(row['close']))}**")
+            st.markdown(f"Giá đóng cửa: **{format_stock_price_vnd(float(row['close']))}**")
             st.markdown(
-                f"✂️ Cắt lỗ (−7%): **{format_vnd(float(row['stop_loss_price']))}** · "
-                f"🎯 Chốt lời (+15%): **{format_vnd(float(row['take_profit_price']))}**"
+                f"✂️ Cắt lỗ (−7%): **{format_stock_price_vnd(float(row['stop_loss_price']))}** · "
+                f"🎯 Chốt lời (+15%): **{format_stock_price_vnd(float(row['take_profit_price']))}**"
             )
             if "sentiment_score" in top.columns:
                 st.markdown(_sentiment_label(float(row.get("sentiment_score", 0.0))))
