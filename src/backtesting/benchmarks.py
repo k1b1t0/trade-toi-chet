@@ -49,7 +49,7 @@ def simulate_vnindex_buy_hold(
 
     vni["date"] = pd.to_datetime(vni["date"])
     vni_s = vni.drop_duplicates(subset=["date"], keep="last").set_index("date")["close"].sort_index()
-    aligned = vni_s.reindex(test_dates).ffill().bfill().astype("float64")
+    aligned = vni_s.reindex(test_dates, method="ffill").astype("float64")
     base_price = float(aligned.iloc[0]) if not aligned.empty else 1.0
     nav_series = (initial_capital_vnd * (aligned / base_price)).astype("float64")
 
@@ -79,9 +79,7 @@ def simulate_equal_weight_vn30(
     pivot = (
         sub.pivot_table(index="date", columns="ticker", values="close", aggfunc="last")
         .sort_index()
-        .reindex(test_dates)
-        .ffill()
-        .bfill()
+        .reindex(test_dates, method="ffill")
     )
     valid_cols = [c for c in pivot.columns if pd.notna(pivot[c].iloc[0]) and float(pivot[c].iloc[0]) > 0.0]
     pivot = pivot[valid_cols]

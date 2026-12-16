@@ -46,7 +46,7 @@ def build_daily_rf_series(
         .set_index("date")["sbv_policy_rate"]
         .sort_index()
     )
-    aligned = macro_s.reindex(dates, method="ffill").bfill()
+    aligned = macro_s.reindex(dates, method="ffill")
     annual_decimal = aligned.fillna(default_annual_rate * 100.0).astype("float64") / 100.0
     return ((1.0 + annual_decimal) ** (1.0 / TRADING_DAYS_PER_YEAR) - 1.0).astype("float64")
 
