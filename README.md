@@ -51,7 +51,7 @@ cd TradeToiChet
 uv sync
 
 # 2. (Tùy chọn) Kiểm tra ngay bộ dữ liệu sẵn có trong data/raw/
-uv run pytest tests/test_ingestion.py -v
+uv run pytest tests/test_ingestion.py tests/test_ingestion_contracts.py -v
 
 # 3. Tái lập lại toàn bộ dữ liệu từ nguồn thật (Entrade OHLCV + Yahoo USD/VND + CafeF News)
 # Tự động tạo cache cục bộ data/tradetoichet.db và xuất lại data/raw/*.parquet

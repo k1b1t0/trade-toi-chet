@@ -2,7 +2,7 @@
 
 > **Package**: `src/backtesting/`  
 > **Notebook Minh họa**: [04_backtest_sim.ipynb](../../notebooks/04_backtest_sim.ipynb)  
-> **Kiểm thử Tự động**: `tests/test_backtesting.py`, `tests/test_backtesting_pipeline.py` (6 test cases)  
+> **Kiểm thử Tự động**: `tests/test_backtesting.py`, `tests/test_backtesting_pipeline.py` + dữ liệu giả lập dùng chung `tests/backtest_fixtures.py` (6 test cases)  
 > **Ánh xạ Học phần IT4930 (`02-ds`) & SMA Zoomcamp**:
 > - **Bài 12 (Lecture 12 — Đánh giá thực nghiệm trên miền ứng dụng thực tế)**: Chuyển hóa xác suất dự báo học máy thành hiệu quả tài chính ròng sau phí & thuế trên dữ liệu out-of-sample.
 > - **SMA Zoomcamp (Module 4 & Module 5)**: Quét ngưỡng xác suất (Threshold Tuning), chi phí giao dịch thực tế, chọn lọc Top-K, quản trị rủi ro Stop-loss / Take-profit và tái đầu tư lãi kép (Compounding).

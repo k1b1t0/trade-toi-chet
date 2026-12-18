@@ -95,14 +95,7 @@ print('OK sota_benchmark.csv:\n', bench[['model_name','task_type','paper_referen
 
 ## 5. Các Vấn Đề Còn Tồn Tại
 
-1. **Chưa có dữ liệu đầu vào thật `data/processed/features_all.parquet` (Phụ thuộc Phân hệ 02)**:
-   - Phân hệ 02 (`src/processing/`) chưa tạo `data/processed/features_all.parquet`, nên chưa thể chạy `uv run python -m src.modeling.cli` trên dữ liệu thật của 30 mã VN30.
-   - 3 file đầu ra thật (`predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv`) trong `data/processed/` chưa được sinh ra; toàn bộ chỉ số thực nghiệm thật (RMSE, MAE, sMAPE, R², Precision@0.55, ROC-AUC) hiện chưa có.
-2. **Chưa chạy nghiệm thu & Data Contract Test trên file thật trong `data/processed/`**:
-   - Các unit test hiện tại (`tests/test_modeling*.py`) mới kiểm chứng logic và schema trên dữ liệu giả lập (`tmp_path`).
-   - Cần chạy lại lệnh nghiệm thu ở Mục 4 và bổ sung test kiểm tra trực tiếp 3 file thật trong `data/processed/` ngay khi có `features_all.parquet`.
-3. **Số liệu và biểu đồ trong Notebook hiện đang là dữ liệu giả lập (`SYNTHETIC_DEMO_DATA`)**:
-   - `notebooks/03_modeling_sota.ipynb`, `docs/modules/03-modeling.md` và `README.md` đã hoàn thành, nhưng bảng đối sánh thực nghiệm, biểu đồ **ROC Curve** và **Top 15 Feature Importance** đang nhúng trong `notebooks/03_modeling_sota.ipynb` hiện là kết quả trên dữ liệu giả lập (`1,800` dòng demo), **chưa phải số liệu thật của 30 mã VN30**.
-   - **Ghi chú xử lý**: Ngay khi có `data/processed/features_all.parquet`, cần chạy lại `uv run python -m src.modeling.cli` và `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/03_modeling_sota.ipynb` để cập nhật toàn bộ số liệu và biểu đồ thật.
-4. **Cảnh báo `joblib` chạy tuần tự trong môi trường hạn chế `/dev/shm`**:
+> **Đã giải quyết**: Phân hệ 02 đã bàn giao `data/processed/features_all.parquet` thật (56.650 dòng × 56 cột). `uv run python main.py --mode offline` sinh đủ `predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv` trên 30 mã VN30, và `notebooks/03_modeling_sota.ipynb` đã chạy lại trên dữ liệu thật (commit `4f136f7`). Các vấn đề cũ về dữ liệu giả lập không còn.
+
+1. **Cảnh báo `joblib` chạy tuần tự trong môi trường hạn chế `/dev/shm`**:
    - Khi chạy `RandomForest` (`n_jobs=-1`) trong môi trường không có quyền ghi `/dev/shm`, `joblib` phát cảnh báo `UserWarning: [Errno 13] Permission denied. joblib will operate in serial mode` (không ảnh hưởng tính đúng đắn của mô hình, nhưng tốc độ train sẽ chạy đơn luồng).

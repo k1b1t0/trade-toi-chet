@@ -2,7 +2,7 @@
 
 > **Package**: `src/ingestion/`  
 > **Notebook Minh họa**: `notebooks/01_data_crawling.ipynb`  
-> **Kiểm thử Tự động**: `tests/test_ingestion.py`  
+> **Kiểm thử Tự động**: `tests/test_ingestion.py`, `tests/test_ingestion_contracts.py`  
 > **Ánh xạ Học phần IT4930 (`02-ds`)**:
 > - **Bài 2 (Lecture 2 — Thu thập dữ liệu & Web Crawling)**: Giao thức HTTP, xoay vòng định danh trình duyệt (`User-Agent`), điều tiết tốc độ tải (`Polite Jitter Delay & Exponential Backoff`), phân tích cây DOM HTML bằng `BeautifulSoup4`, đồng bộ gia tăng (Incremental Watermark Sync).
 > - **Bài 8 (Lecture 8 — Quản trị Dữ liệu lớn)**: Kiến trúc lưu trữ kép kết hợp cơ sở dữ liệu nhúng `SQLite` (chống trùng lặp bằng khóa chính) và định dạng cột nén `Apache Parquet`.
@@ -76,7 +76,7 @@ Phân hệ `src/ingestion/` là tầng đầu tiên của đường ống Khoa h
 
 ## 3. Cấu Trúc Mã Nguồn & Đặc Tả Từng File Trong `src/ingestion/`
 
-Toàn bộ mã nguồn được tổ chức thành **8 file gọn nhẹ**, phân tách trách nhiệm rõ ràng:
+Toàn bộ mã nguồn được tổ chức thành **10 file gọn nhẹ** (mỗi file ≤ 130 dòng), phân tách trách nhiệm rõ ràng:
 
 | Tên File | Số dòng | Chức năng & Các hàm chính |
 |---|---|---|
@@ -85,8 +85,10 @@ Toàn bộ mã nguồn được tổ chức thành **8 file gọn nhẹ**, phân
 | [`src/ingestion/http_client.py`](../../src/ingestion/http_client.py) | 71 dòng | Tầng giao tiếp mạng chống chặn IP: `build_headers()` (xoay 6 User-Agents), `polite_sleep()` và `fetch_url()` (retry exponential backoff `2^attempt` giây). |
 | [`src/ingestion/price_fetcher.py`](../../src/ingestion/price_fetcher.py) | 116 dòng | Thu thập OHLCV từ Entrade/DNSE (`fetch_single_ticker_ohlcv()`, `end_ts` `23:59:59 UTC`), chuẩn hóa `Asia/Ho_Chi_Minh` + `datetime64[ns]`. `sync_all_prices()` kéo incremental 2 đầu `[start_date, db_min]` và `[db_max, end_date]`. |
 | [`src/ingestion/macro_builder.py`](../../src/ingestion/macro_builder.py) | 124 dòng | Xây dựng bảng vĩ mô `macro.parquet`:<br>- Reindex `VNINDEX` theo đủ `1,968` phiên VN30 + `ffill()` (lấp 33 ngày thiếu, không `bfill()`).<br>- `_fetch_yahoo_usdvnd()`, `_estimate_usd_vnd_rate()`: Tải tỷ giá USD/VND thật từ Yahoo Finance (`VND=X`).<br>- `_estimate_sbv_policy_rate()`: Ánh xạ lịch sử lãi suất tái cấp vốn NHNN theo Quyết định chính thức. |
-| [`src/ingestion/sentiment.py`](../../src/ingestion/sentiment.py) | 141 dòng | Chấm điểm cảm xúc tiếng Việt không dùng từ điển cứng:<br>- `train_and_save_sentiment_model()`: Đọc `sentiment_labels` (SQLite hoặc `sentiment_labels.parquet`), chia **Temporal Split** (`<= 2023-12-31` train, `>= 2024-01-01` eval), lưu `sentiment_tfidf.joblib`.<br>- `score_headlines_batch()`, `rescore_all_news_in_db()`: Suy luận `< 0.1 ms/câu` qua `@lru_cache`. |
-| [`src/ingestion/news_crawler.py`](../../src/ingestion/news_crawler.py) | 153 dòng | Trình cào CafeF bằng `BeautifulSoup4` (ưu tiên `get_text()`, bỏ tiêu đề `< 15` ký tự, lưu `pub_time` `HH:mm`), dời tin `>= 14:45` + cuối tuần + lễ/Tết sang phiên giao dịch kế tiếp theo `prices.parquet` và xuất `news_sentiment.parquet`. |
+| [`src/ingestion/sentiment_training.py`](../../src/ingestion/sentiment_training.py) | 95 dòng | Huấn luyện mô hình cảm xúc tiếng Việt không dùng từ điển cứng:<br>- `build_sentiment_pipeline()`: `TfidfVectorizer` (1–3 gram) + `LogisticRegression` cân bằng lớp.<br>- `fit_and_save_sentiment_model()`: Đọc `sentiment_labels` (SQLite hoặc `sentiment_labels.parquet`), chia **Temporal Split** (`<= 2023-12-31` train, `>= 2024-01-01` eval), lưu `sentiment_tfidf.joblib`. |
+| [`src/ingestion/sentiment.py`](../../src/ingestion/sentiment.py) | 77 dòng | Suy luận cảm xúc:<br>- `train_and_save_sentiment_model()`: Gọi `fit_and_save_sentiment_model()` rồi xóa cache model.<br>- `score_headlines_batch()`, `score_vietnamese_headline()`, `rescore_all_news_in_db()`: Suy luận `< 0.1 ms/câu` qua `@lru_cache`. |
+| [`src/ingestion/news_crawler.py`](../../src/ingestion/news_crawler.py) | 93 dòng | Trình cào CafeF bằng `BeautifulSoup4` (ưu tiên `get_text()`, bỏ tiêu đề `< 15` ký tự, lưu `pub_time` `HH:mm`): `parse_cafef_news_html()`, `crawl_ticker_news()` (dừng sớm theo watermark), `sync_all_news()`. |
+| [`src/ingestion/news_exporter.py`](../../src/ingestion/news_exporter.py) | 80 dòng | `export_news_sentiment_parquet()`: dời tin `>= 14:45` + cuối tuần + lễ/Tết sang phiên giao dịch kế tiếp theo `prices.parquet`, gom nhóm theo `(date, ticker)` và xuất `news_sentiment.parquet`. |
 | [`src/ingestion/cli.py`](../../src/ingestion/cli.py) | 53 dòng | Giao diện dòng lệnh hỗ trợ `--skip-prices`, `--skip-news`, `--retrain-sentiment`, `--start-date`, `--end-date`, `--pages`, `--tickers`. |
 
 ---
@@ -158,5 +160,5 @@ uv run python -m src.ingestion.cli --skip-news
 uv run python -m src.ingestion.cli --skip-prices --pages 60
 
 # 4. Chạy bộ kiểm thử tự động (Unit tests + Data Contract tests)
-uv run pytest tests/test_ingestion.py -v
+uv run pytest tests/test_ingestion.py tests/test_ingestion_contracts.py -v
 ```

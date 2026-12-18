@@ -1,7 +1,7 @@
 # Tài Liệu Kỹ Thuật Phân Hệ 05: Web Dashboard Streamlit, Tự Động Hóa Pipeline & Báo Cáo (`src/dashboard/` + `main.py` + `scripts/`)
 
 > **Package**: `src/dashboard/` · **Pipeline CLI**: `main.py` · **Mock Bootstrap**: `scripts/`  
-> **Kiểm thử Tự động**: `tests/test_dashboard.py`, `tests/test_dashboard_components.py`, `tests/test_dashboard_contracts.py` (11 test)  
+> **Kiểm thử Tự động**: `tests/test_dashboard.py`, `tests/test_dashboard_components.py`, `tests/test_dashboard_contracts.py`, `tests/test_dashboard_backtest_contracts.py` (11 test)  
 > **Ánh xạ Học phần IT4930 (`02-ds`)**:
 > - **Bài 1 (Lecture 1 — Tổng quan Khoa học Dữ liệu)**: Phát biểu bài toán hỗ trợ ra quyết định đầu tư định lượng trên rổ VN30 và trình bày trọn vẹn quy trình khép kín `Thu thập → Tích hợp & Làm sạch → Khám phá & Đồ thị → Học máy & SOTA → Mô phỏng & Triển khai` qua 5 Tabs.
 > - **Bài 5–6 (Lecture 5–6 — Trực quan hóa Đa biến Tương tác)**: Dashboard trực quan hóa đa chiều bằng `Streamlit + Plotly`: biểu đồ nến Candlestick, Scatter PCA, Đồ thị mạng lưới Network Graph, Equity Curve & Drawdown, kèm bộ thanh trượt (Slider) điều chỉnh tham số mô phỏng thời gian thực.
@@ -97,7 +97,7 @@ Phân hệ 05 là **tầng cuối cùng** của đường ống, chịu trách n
 ### 3.3. `main.py` (49 dòng) & Bộ kiểm thử (3 file, 11 test)
 
 - `main.py`: `argparse --mode {mock,offline,live}` (mặc định `offline`), điều hướng `_RUNNERS`, in tổng kết thời gian + exit code.
-- `tests/test_dashboard_contracts.py` (4 test): hợp đồng 9 file mock khớp `API_CONTRACTS.md` (schema, dtype, split, nhãn NaN ở live, quy luật tuning).
+- `tests/test_dashboard_contracts.py` (3 test) + `tests/test_dashboard_backtest_contracts.py` (1 test): hợp đồng 9 file mock khớp `API_CONTRACTS.md` (schema, dtype, split, nhãn NaN ở live, quy luật tuning).
 - `tests/test_dashboard_components.py` (4 test): đơn vị cho thành phần Tab 1–3 + helper định dạng.
 - `tests/test_dashboard.py` (3 test): đơn vị cho Tab 4–5 (gọi thật `simulate_strategy`), champion fallback, và **smoke test toàn App** bằng `streamlit.testing.v1.AppTest` (tự skip nếu chưa sinh `data/processed`).
 
@@ -142,7 +142,7 @@ uv run streamlit run src/dashboard/app.py
 uv run python -m src.dashboard.cli --headless --port 8502
 
 # 5. Chạy bộ kiểm thử tự động (unit + data contract + smoke test app)
-uv run pytest tests/test_dashboard.py tests/test_dashboard_components.py tests/test_dashboard_contracts.py -v
+uv run pytest tests/test_dashboard.py tests/test_dashboard_components.py tests/test_dashboard_contracts.py tests/test_dashboard_backtest_contracts.py -v
 ```
 
 > **Lưu ý dữ liệu**: `data/processed/` là artifact tái lập được (được `.gitignore`), sau khi clone repo hãy chạy bước 1 trước khi mở dashboard. Khi Phân hệ 02–04 bàn giao dữ liệu thật, dashboard tự động đọc dữ liệu thật mà không cần thay đổi code.

@@ -2,7 +2,7 @@
 
 > **Package**: `src/processing/`  
 > **Notebook Minh họa**: [02_eda_and_graph.ipynb](../../notebooks/02_eda_and_graph.ipynb)  
-> **Kiểm thử Tự động**: [test_processing.py](../../tests/test_processing.py) (5 test cases)  
+> **Kiểm thử Tự động**: [test_processing.py](../../tests/test_processing.py) + [test_processing_contracts.py](../../tests/test_processing_contracts.py) (5 test cases)  
 > **Ánh xạ Học phần IT4930 (`02-ds`)**:
 > - **Bài 3 (Lecture 3 — Tích hợp & Làm sạch dữ liệu)**: Gộp 3 nguồn (`prices`, `macro`, `news_sentiment`), nắn vector OHLC lệch nguồn, xử lý khuyết thiếu nhân quả bằng `ffill()` (tuyệt đối không `bfill()`), clip ngoại lai `return_1d` ở `±15%` và kỹ nghệ 34+ đặc trưng chuẩn hóa không đơn vị.
 > - **Bài 4 (Lecture 4 — EDA, Giảm chiều PCA & Phân cụm K-Means)**: Chuẩn hóa `StandardScaler`, giảm chiều 2D `PCA` và phân cụm `KMeans(K=4)` trên dữ liệu lịch sử (`<= 2024-12-31`).
@@ -115,7 +115,7 @@ Trong tổng số `58,450` bản ghi cổ phiếu VN30 (`2019-01-02 → 2026-11-
 uv run python -m src.processing.cli
 
 # Chạy kiểm thử tự động (Unit + Contract Tests)
-uv run pytest tests/test_processing.py -v
+uv run pytest tests/test_processing.py tests/test_processing_contracts.py -v
 
 # Kiểm tra lint & type safety
 uv run ruff check src/ tests/ scripts/ main.py
