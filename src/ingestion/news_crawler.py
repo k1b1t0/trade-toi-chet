@@ -1,22 +1,19 @@
 """
 web scraper cao tin tuc chung khoan tieng viet tu cafef theo tung ma vn30.
-uu tien lay full text tieu de, luu pub_time (HH:mm), doi tin >=14:45 va ngay le sang phien ke tiep.
+uu tien lay full text tieu de, luu pub_time (HH:mm); doi phien & xuat parquet nam o news_exporter.py.
 """
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
 from src.config import DATA_RAW_DIR, END_DATE, SQLITE_DB_PATH, START_DATE, VN30_TICKERS
-from src.ingestion.db import get_connection, init_db, insert_news_records
+from src.ingestion.db import init_db, insert_news_records
 from src.ingestion.http_client import fetch_url
+from src.ingestion.news_exporter import MIN_HEADLINE_LEN, export_news_sentiment_parquet
 from src.ingestion.sentiment import score_vietnamese_headline
-
-HOSE_CLOSE_TIME = "14:45"
-MIN_HEADLINE_LEN = 15
 
 
 def parse_cafef_news_html(html: str, ticker: str) -> list[tuple[str, str, str, str, float]]:
@@ -75,63 +72,6 @@ def crawl_ticker_news(
             print(f"[WARN] Failed scraping {ticker} page {page}: {exc}")
             break
     return total_inserted
-
-
-def _map_to_next_trading_day(dates: pd.Series, prices_path: Path) -> pd.Series:
-    """anh xa ngay tin tuc sang phien giao dich ke tiep gan nhat (xu ly ca cuoi tuan & le Tet)."""
-    if prices_path.exists():
-        trading_dates = np.sort(pd.read_parquet(prices_path, columns=["date"])["date"].unique())
-        idx = np.searchsorted(trading_dates, dates.to_numpy(dtype="datetime64[ns]"), side="left")
-        mapped = [trading_dates[i] if i < len(trading_dates) else pd.NaT for i in idx]
-        return pd.Series(pd.to_datetime(mapped), index=dates.index)
-    weekday = dates.dt.weekday
-    return (dates + pd.to_timedelta((weekday == 5) * 2 + (weekday == 6) * 1, unit="D")).dt.normalize()
-
-
-def export_news_sentiment_parquet(
-    start_date: str = START_DATE,
-    end_date: str = END_DATE,
-    output_dir: Path = DATA_RAW_DIR,
-    db_path: Path = SQLITE_DB_PATH,
-) -> pd.DataFrame:
-    """xuat news_sentiment.parquet tu raw_news: bo tieu de cut, doi tin >=14:45 & le sang phien sau."""
-    with get_connection(db_path) as conn:
-        df_raw = pd.read_sql_query(
-            "SELECT pub_date AS date, COALESCE(pub_time, '') AS pub_time, ticker, headline, sentiment_score "
-            "FROM raw_news WHERE pub_date >= ? AND pub_date <= ? AND LENGTH(headline) >= ?",
-            conn,
-            params=[start_date, end_date, MIN_HEADLINE_LEN],
-        )
-    if df_raw.empty:
-        df_agg = pd.DataFrame(columns=["date", "ticker", "news_count", "sentiment_score", "sample_headline"])
-    else:
-        eff_date = pd.to_datetime(df_raw["date"])
-        # tin dang sau gio dong cua hose (14:45) duoc tinh vao phien giao dich ngay hom sau
-        after_close = df_raw["pub_time"].astype(str).str.slice(0, 5) >= HOSE_CLOSE_TIME
-        eff_date = eff_date + pd.to_timedelta(after_close.astype(int), unit="D")
-        df_raw["date"] = _map_to_next_trading_day(eff_date, output_dir / "prices.parquet")
-        df_raw = df_raw.dropna(subset=["date"])
-        df_raw = df_raw[df_raw["date"] <= pd.Timestamp(end_date)]
-
-        df_agg = (
-            df_raw.groupby(["date", "ticker"], as_index=False)
-            .agg(
-                news_count=("headline", "count"),
-                sentiment_score=("sentiment_score", "mean"),
-                sample_headline=("headline", "first"),
-            )
-            .sort_values(["ticker", "date"])
-            .reset_index(drop=True)
-        )
-        df_agg["date"] = pd.to_datetime(df_agg["date"]).astype("datetime64[ns]")
-        df_agg["news_count"] = df_agg["news_count"].astype("int64")
-        df_agg["sentiment_score"] = df_agg["sentiment_score"].round(4).astype("float64")
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    out_path = output_dir / "news_sentiment.parquet"
-    df_agg.to_parquet(out_path, index=False)
-    print(f"[OK] Saved {len(df_agg):,} daily ticker-news rows (from {len(df_raw):,} articles) to {out_path}")
-    return df_agg
 
 
 def sync_all_news(

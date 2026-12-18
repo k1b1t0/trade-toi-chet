@@ -8,7 +8,7 @@ import time
 
 from src.config import DATA_RAW_DIR, END_DATE, START_DATE, VN30_TICKERS
 from src.ingestion import run_ingestion, run_news_crawler
-from src.ingestion.news_crawler import export_news_sentiment_parquet
+from src.ingestion.news_exporter import export_news_sentiment_parquet
 from src.ingestion.sentiment import (
     rescore_all_news_in_db,
     train_and_save_sentiment_model,
