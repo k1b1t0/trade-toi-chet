@@ -1,7 +1,7 @@
 # Tài Liệu Kỹ Thuật Phân Hệ 01: Thu Thập Dữ Liệu Đa Nguồn & Web Crawling (`src/ingestion/`)
 
 > **Package**: `src/ingestion/`  
-> **Notebook Minh họa**: `notebooks/01_data_crawling.ipynb`  
+> **Notebook Minh họa**: `notebooks/01_data_crawling.ipynb` (tự chuyển sang chế độ snapshot đọc `data/raw/*.parquet` khi máy chưa có SQLite cache, nên chạy lại bằng `nbconvert` không cào lại từ mạng)  
 > **Kiểm thử Tự động**: `tests/test_ingestion.py`, `tests/test_ingestion_contracts.py`  
 > **Ánh xạ Học phần IT4930 (`02-ds`)**:
 > - **Bài 2 (Lecture 2 — Thu thập dữ liệu & Web Crawling)**: Giao thức HTTP, xoay vòng định danh trình duyệt (`User-Agent`), điều tiết tốc độ tải (`Polite Jitter Delay & Exponential Backoff`), phân tích cây DOM HTML bằng `BeautifulSoup4`, đồng bộ gia tăng (Incremental Watermark Sync).
