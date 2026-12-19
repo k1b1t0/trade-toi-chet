@@ -114,3 +114,38 @@ uvx ty check --python .venv src/ tests/
 # Chạy pipeline modeling độc lập (sau khi có data/processed/features_all.parquet)
 uv run python -m src.modeling.cli
 ```
+
+---
+
+## 5. Thống Kê Kết Quả Thực Đo Trên Dữ Liệu VN30 Thật
+
+Tập `train` sau purge có **34,810 dòng**, `validation` 7,500 dòng, `test` 13,740 dòng, `live` 300 dòng. Tỷ lệ mẫu dương (`target_class = 1`) là 41.1% ở train, 35.0% ở validation và 39.5% ở test. Toàn bộ số liệu được tái lập bởi `notebooks/03_modeling_sota.ipynb` (`RANDOM_SEED = 42`).
+
+### 5.1. Nhánh Regression (`target_return_10d`): đặt cạnh nhau với Bảng 4 `PLOS ONE (2025)`
+
+| Họ mô hình | Paper RMSE / MAE / MAPE | Nhóm RMSE / MAE (test) | Nhóm sMAPE | Nhóm R² | Nhóm Pearson |
+|---|---|---|---|---|---|
+| GLM / `LinearRegression` | 0.155 / 0.129 / 117.30 | 0.0783 / 0.0559 | 150.0 | −0.133 | 0.088 |
+| RF / `RandomForestRegressor` | 0.155 / 0.132 / 121.42 | 0.0774 / 0.0533 | 148.4 | −0.106 | 0.064 |
+| F-DEA-GBT / `LGBMRegressor` | 0.158 / **0.122** / 103.19 (Pearson 0.422) | 0.0758 / **0.0523** | 150.5 | −0.063 | 0.084 |
+
+> Paper dự báo **lợi suất theo quý** của 26 công ty bất động sản (đặc trưng tài chính). Nhóm dự báo **lợi suất 10 phiên** của VN30, có độ lệch chuẩn trên test là 0.0736. Hai bài toán khác biến mục tiêu nên chỉ so được thứ hạng: boosting đạt MAE tốt nhất ở cả hai. `R²` âm ở cả 3 mô hình (validation: −0.24 đến −0.09) cho thấy nhánh hồi quy không đủ để giao dịch trực tiếp.
+
+### 5.2. Nhánh Classification: chọn trên Validation 2024, báo cáo trên Test
+
+| Mô hình | Val Precision@0.55 (số tín hiệu) | Val AUC | Test Precision@0.55 (số tín hiệu) | Test Recall@0.55 | Test AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.000 (0) | 0.516 | 0.375 (56) | 0.004 | 0.535 |
+| Decision Tree (depth 10) | 0.450 (1,233) | 0.548 | 0.415 (4,175) | 0.319 | 0.522 |
+| Random Forest (depth 13) | **0.667 (27)** | 0.549 | 0.475 (989) | 0.087 | 0.545 |
+| LightGBM | 0.488 (43) | 0.576 | **0.628 (532)** | 0.062 | 0.553 |
+| MLP (64, 32) | 0.466 (1,216) | **0.597** | 0.471 (1,309) | 0.114 | 0.516 |
+
+- Mô hình triển khai được chọn **trên validation**: phân hệ 04 chọn `proba_rf` với $\tau^* = 0.50$ theo Sharpe của backtest validation. Precision test cao nhất của LightGBM là quan sát hậu kiểm, không dùng để chọn lại mô hình (tránh look-ahead bias).
+- Accuracy ≈ 0.60 xấp xỉ mức của cách "luôn đoán 0" (0.6055 trên test), nên accuracy không phải chỉ số đánh giá chính.
+- Top 5 đặc trưng (RF / LightGBM): `usd_vnd_rate`, `vnindex_volatility_20d`, `month`, `vnindex_return_10d`, `natr_14`. 4/5 là biến vĩ mô hoặc thời gian, chung cho mọi mã trong cùng một ngày, nên có rủi ro mô hình học chế độ thị trường theo thời kỳ.
+
+### 5.3. Hạn chế
+- AUC chỉ 0.52–0.60, recall ở ngưỡng 0.55 thấp, và Precision trên validation dựa trên vài chục tín hiệu.
+- Thứ hạng mô hình đảo chiều giữa validation và test. Chỉ có một lần chia validation, chưa có walk-forward nhiều fold.
+- Siêu tham số cố định, chưa tinh chỉnh; chưa có biến DEA / báo cáo tài chính như paper.
