@@ -38,6 +38,6 @@
 ### Mốc 3: Kiểm tra Tiêu chuẩn Điểm 9.5 & Đóng gói Nộp bài
 - [x] **Tiêu chí 1 (Web Crawling - Bài L2)**: Notebook 01 & `news_sentiment.parquet` chứa tin tức CafeF thực tế kèm `pub_time` và điểm cảm xúc leak-free.
 - [x] **Tiêu chí 2 (EDA, PCA/K-Means & PageRank - Bài L3, L4, L10-11)**: Notebook 02 & Tab 2 Streamlit có biểu đồ phân cụm 30 mã VN30 và đồ thị mạng lưới tương quan PageRank.
-- [x] **Tiêu chí 3 (Đối sánh SOTA - Bài L7, L12)**: Notebook 03, Tab 3 Streamlit và Chương 4 Báo cáo có bảng đối sánh thực nghiệm với `PLOS ONE (2025)` (nhắc thêm `Nature 2024` ở Related Work).
+- [ ] **Tiêu chí 3 (Đối sánh SOTA - Bài L7, L12)**: Notebook 03, Tab 3 Streamlit và Chương 4 Báo cáo có bảng đối sánh thực nghiệm với `PLOS ONE (2025)` (nhắc thêm `Nature 2024` ở Related Work).
 - [x] **Tiêu chí 4 (Đánh giá Đa chiều & Thực chiến T+3/T+2.5)**: Notebook 04 & Tab 4 Streamlit có đủ ML metrics (`RMSE`, `MAE`, `sMAPE`, `Precision`, `F1`, `ROC-AUC`) và Financial metrics (`CAGR`, `Sharpe`, `Sortino`, `Max Drawdown`, `Win Rate`).
 - [x] **Tiêu chí 5 (Web App & DoD)**: `ruff check`, `ty check`, `uv run pytest -v` PASS 100%; `uv run streamlit run src/dashboard/app.py` hiển thị đẹp cả 5 Tabs.

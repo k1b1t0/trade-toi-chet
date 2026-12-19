@@ -114,12 +114,12 @@ Bảng xếp hạng mức độ ảnh hưởng (PageRank & Degree Centrality) c�
 ## 4. Hợp Đồng Bảng Dữ Liệu — Tầng 3: `data/processed/` (Output của Người C $\to$ Input của Người D & E)
 
 ### 4.1. File `data/processed/predictions.parquet`
-Chứa toàn bộ các dòng của tập `"validation"` và `"test"` từ `features_all.parquet`, kèm theo kết quả dự báo của các mô hình học máy.
+Chứa toàn bộ các dòng của tập `"validation"`, `"test"` và `"live"` (10 phiên cuối chưa có nhãn, phục vụ Tab 5) từ `features_all.parquet`, kèm theo kết quả dự báo của các mô hình học máy. Ở các dòng `live`, `target_return_10d`, `max_high_next_10d`, `min_low_next_10d` là `NaN` và `target_class` là `<NA>`.
 
 | Tên cột | Kiểu dữ liệu | Mô tả |
 |---|---|---|
 | `date`, `ticker`, `sector`, `split` | `datetime64[ns]`, `str`, `str`, `str` | Giữ nguyên từ bảng `features_all.parquet`. |
-| `close`, `target_return_10d`, `target_class`, `max_high_next_10d`, `min_low_next_10d`, `vnindex_return_1d` | `float64` / `int32` | Các cột thực tế để Người D chấm điểm mô phỏng tài chính. |
+| `close`, `target_return_10d`, `target_class`, `max_high_next_10d`, `min_low_next_10d`, `vnindex_return_1d` | `float64` / `Int32` (nullable, vì dòng `live` chưa có nhãn) | Các cột thực tế để Người D chấm điểm mô phỏng tài chính. |
 | `pred_reg_linear` | `float64` | Lợi nhuận 10 phiên dự báo bởi Linear Regression. |
 | `pred_reg_rf` | `float64` | Lợi nhuận 10 phiên dự báo bởi Random Forest Regressor. |
 | `pred_reg_lgbm` | `float64` | Lợi nhuận 10 phiên dự báo bởi LightGBM Regressor (Mô hình tốt nhất theo Paper PLOS ONE 2025). |
