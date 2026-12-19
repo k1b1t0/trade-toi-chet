@@ -95,7 +95,7 @@ print('OK sota_benchmark.csv:\n', bench[['model_name','task_type','paper_referen
 
 ## 5. Các Vấn Đề Còn Tồn Tại
 
-> **Đã giải quyết**: Phân hệ 02 đã bàn giao `data/processed/features_all.parquet` thật (56.650 dòng × 56 cột). `uv run python main.py --mode offline` sinh đủ `predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv` trên 30 mã VN30, và `notebooks/03_modeling_sota.ipynb` đã chạy lại trên dữ liệu thật (commit `4f136f7`). Các vấn đề cũ về dữ liệu giả lập không còn.
+> **Đã giải quyết**: Phân hệ 02 đã bàn giao `data/processed/features_all.parquet` thật (56.650 dòng × 56 cột). `uv run python main.py --mode offline` sinh đủ `predictions.parquet`, `sota_benchmark.csv`, `feature_importance.csv` trên 30 mã VN30, và `notebooks/03_modeling_sota.ipynb` đã chạy lại trên dữ liệu thật (commit `4f136f7`). Các vấn đề cũ về dữ liệu giả lập không còn. Data Contract Test trên 3 file thật đã được bổ sung tại `tests/test_modeling_contracts.py` (dựng `features_all.parquet` từ `data/raw/` rồi chạy toàn bộ phân hệ, so khớp chính xác tên cột, thứ tự, dtype và miền giá trị theo `API_CONTRACTS.md` mục 4).
 
 1. **Cảnh báo `joblib` chạy tuần tự trong môi trường hạn chế `/dev/shm`**:
    - Khi chạy `RandomForest` (`n_jobs=-1`) trong môi trường không có quyền ghi `/dev/shm`, `joblib` phát cảnh báo `UserWarning: [Errno 13] Permission denied. joblib will operate in serial mode` (không ảnh hưởng tính đúng đắn của mô hình, nhưng tốc độ train sẽ chạy đơn luồng).

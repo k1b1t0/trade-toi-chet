@@ -2,7 +2,7 @@
 
 > **Package**: `src/modeling/`  
 > **Notebook Minh họa**: `notebooks/03_modeling_sota.ipynb`  
-> **Kiểm thử Tự động**: `tests/test_modeling*.py` (13 test cases)  
+> **Kiểm thử Tự động**: `tests/test_modeling*.py` (16 test cases, gồm 3 Data Contract Test trên dữ liệu thật tại `tests/test_modeling_contracts.py`)  
 > **Ánh xạ Học phần IT4930 (`02-ds`)**:
 > - **Bài 7 (Lecture 7 — Học máy cơ bản)**: Hồi quy tuyến tính (`LinearRegression`), Hồi quy Logistic (`LogisticRegression`), Cây quyết định (`DecisionTreeClassifier`), Rừng ngẫu nhiên (`RandomForestRegressor`, `RandomForestClassifier`).
 > - **Bài 12 (Lecture 12 — Chiến lược đánh giá mô hình & Bộ chỉ số thực nghiệm)**: Chia tập chuỗi thời gian chống rò rỉ dữ liệu (1-Pass Temporal Split + Purge 10 phiên), bộ chỉ số Regression (`RMSE`, `MAE`, `sMAPE`, `R²`, `Pearson`) và Classification (`Accuracy`, `Precision@0.50`, `Precision@0.55`, `Recall@0.55`, `F1@0.55`, `ROC-AUC`), đối sánh trực tiếp với bài báo *PLOS ONE (2025)*.
