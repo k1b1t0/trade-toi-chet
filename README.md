@@ -35,7 +35,7 @@ TradeToiChet/
 └── data/
     ├── raw/                      # prices, macro, news_sentiment, sentiment_labels (.parquet)
     ├── models/                   # sentiment_tfidf.joblib (fit <= 2023-12-31, leak-free)
-    └── processed/                # Đầu ra của Phân hệ 02–04 (tái lập bằng --mode mock)
+    └── processed/                # Đầu ra của Phân hệ 02–04 (tái lập bằng --mode offline)
 ```
 
 > **Lưu ý**: File cache cục bộ `data/tradetoichet.db` được đưa vào `.gitignore` để giữ repo nhẹ; toàn bộ dataset chuẩn đầu ra đã có sẵn trong `data/raw/` và `data/models/`.
@@ -75,7 +75,9 @@ ruff check src/ tests/ && uvx ty check --python .venv src/ tests/ && uv run pyte
 uv run python main.py --mode offline   # B (processing) -> C (8 models) -> D (backtest) ~45s
 
 # 2. Sinh nhanh 9 file dữ liệu mẫu đúng 100% Schema Contract (~1 giây, cho lần chạy đầu tiên)
-uv run python main.py --mode mock      # hoặc: uv run python -m scripts.generate_mock_data
+uv run python main.py --mode mock      # chỉ dùng khi chưa có kết quả thật
+# Lưu ý: mock GHI ĐÈ data/processed/ bằng dữ liệu giả. Nếu đã có kết quả thật, lệnh sẽ dừng lại;
+# muốn ghi đè thật thì thêm --force (sau đó chạy lại --mode offline trước khi demo).
 
 # 3. Kéo dữ liệu mới nhất từ API + CafeF rồi chạy toàn bộ pipeline
 uv run python main.py --mode live

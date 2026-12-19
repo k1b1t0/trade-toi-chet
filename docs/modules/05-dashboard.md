@@ -14,7 +14,7 @@
 Phân hệ 05 là **tầng cuối cùng** của đường ống, chịu trách nhiệm tích hợp toàn bộ kết quả của 4 phân hệ trước thành một sản phẩm demo trực quan cho hội đồng chấm (tiêu chí *"Cần hoàn thiện giao diện mới được 9.5"*):
 
 1. **Web App Streamlit 5 Tabs** (`src/dashboard/app.py`): Sidebar chọn mã VN30 + 4 tham số mô phỏng (ngưỡng xác suất, vốn, stop-loss, take-profit); 5 Tabs khớp trình tự bài giảng `02-ds` — Thu thập & Tin tức → EDA & Đồ thị → Học máy & SOTA → Mô phỏng T+2.5 → Khuyến nghị tín hiệu.
-2. **Pipeline Tự động** (`main.py`): 3 chế độ chạy an toàn — `mock` (sinh dữ liệu mẫu + kiểm thử hợp đồng ~1 giây), `offline` (demo bảo vệ không cần mạng, ~36 giây) và `live` (kéo dữ liệu mới nhất rồi chạy toàn bộ).
+2. **Pipeline Tự động** (`main.py`): 3 chế độ chạy an toàn — `mock` (sinh dữ liệu mẫu + kiểm thử hợp đồng ~1 giây; tự từ chối ghi đè `data/processed/` đã có kết quả thật, trừ khi thêm `--force`), `offline` (demo bảo vệ không cần mạng, ~36 giây) và `live` (kéo dữ liệu mới nhất rồi chạy toàn bộ).
 3. **Mock Data Bootstrap** (`scripts/`): Sinh 9 file dữ liệu mẫu đúng 100% Schema Contract cho cả nhóm code song song từ Ngày 1 theo cơ chế Schema-First (khi Phân hệ 02 chưa merge, dashboard vẫn trình diễn đầy đủ).
 
 **Nguyên tắc tích hợp then chốt**: Dashboard **tái sử dụng trực tiếp logic thật** của các phân hệ chứ không viết lại — chọn model quán quân bằng `select_optimal_model_and_threshold()` (Phân hệ 04), slider Tab 4 gọi thẳng `simulate_strategy()` (Phân hệ 04), mock tái sử dụng `BENCHMARK_COLS`, `FEATURE_COLS`, `METADATA_COLS` (Phân hệ 03) và các hàm metric tài chính `compute_cagr_pct`, `compute_sharpe_and_sortino` (Phân hệ 04).
