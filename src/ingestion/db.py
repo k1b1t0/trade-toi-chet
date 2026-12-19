@@ -4,6 +4,8 @@ giup tranh cao lai tu dau va chong trung lap bang khoa chinh.
 """
 
 import sqlite3
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pandas as pd
@@ -11,10 +13,16 @@ import pandas as pd
 from src.config import SQLITE_DB_PATH
 
 
-def get_connection(db_path: Path = SQLITE_DB_PATH) -> sqlite3.Connection:
-    """mo ket noi sqlite va dam bao thu muc cha ton tai."""
+@contextmanager
+def get_connection(db_path: Path = SQLITE_DB_PATH) -> Generator[sqlite3.Connection]:
+    """mo ket noi sqlite, commit khi thanh cong / rollback khi loi, luon dong ket noi khi thoat."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    return sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path)
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def init_db(db_path: Path = SQLITE_DB_PATH) -> None:
