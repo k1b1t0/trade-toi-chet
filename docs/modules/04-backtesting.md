@@ -108,3 +108,29 @@ uvx ty check --python .venv src/ tests/
 # Chạy pipeline backtesting độc lập (sau khi có data/processed/predictions.parquet)
 uv run python -m src.backtesting.cli
 ```
+
+---
+
+## 5. Thống Kê Kết Quả Thực Đo Trên Dữ Liệu VN30 Thật
+
+### 5.1. Threshold tuning trên Validation 2024 (đã purge 10 phiên cuối)
+- Mô hình và ngưỡng được chọn: **`proba_rf`, $\tau^* = 0.50$**, với 49 lệnh, Precision 0.490, CAGR 6.81%, Sharpe 0.358 và MDD −4.63%.
+- Với `proba_lgbm`, ngưỡng tốt nhất cũng là 0.50 (39 lệnh, Sharpe 0.195).
+- $\tau^*$ nằm ở **biên dưới** của lưới `[0.50, 0.70]`. Số lệnh mỗi ngưỡng chỉ từ 0 đến 49, nên khác biệt Sharpe giữa các ngưỡng có độ tin cậy thống kê thấp.
+
+### 5.2. Mô phỏng 6 chiến lược trên Test (`>= 2025-01-01`, vốn 100 triệu VNĐ)
+
+| Chiến lược | CAGR (%) | Sharpe | Max DD (%) | Số lệnh | Win rate (%) | Phí + thuế (VNĐ) |
+|---|---|---|---|---|---|---|
+| Equal-Weight VN30 | **28.45** | **1.058** | −17.48 | 30 | 73.3 | 0 |
+| Buy & Hold VN-Index | 18.38 | 0.714 | −18.11 | 1 | 100.0 | 0 |
+| **Best-Model Top-3 + T+3 SL/TP** | 9.51 | 0.362 | −16.07 | 268 | 48.9 | 11,914,036 |
+| Random Forest (Val-Tuned Threshold) | 4.76 | 0.109 | −22.92 | 228 | 51.8 | 10,014,491 |
+| Savings Benchmark (SBV) | 4.49 | 0.000 | 0.00 | 0 | 0.0 | 0 |
+| MLP Neural Net | −1.53 | −0.305 | −25.84 | 127 | 52.0 | 4,949,065 |
+
+### 5.3. Diễn giải
+- Chiến lược đề xuất có lãi và vượt gửi tiết kiệm, nhưng **thua cả hai benchmark mua và giữ**: kém VN-Index 8.9 điểm % CAGR và kém Equal-Weight 18.9 điểm %. Max drawdown chỉ nông hơn VN-Index khoảng 2 điểm %.
+- Stop-loss / take-profit và Top-3 cải thiện rõ so với quy tắc ngưỡng thuần: CAGR cao hơn `rf_rule` 4.7 điểm %, MDD nông hơn 6.9 điểm %.
+- Phí và thuế chiếm khoảng 11.9% vốn ban đầu. Engine không tính phí cho các benchmark mua và giữ, nên so sánh nghiêng nhẹ có lợi cho benchmark nhưng không đổi kết luận.
+- Hướng cải thiện: mở rộng lưới ngưỡng xuống dưới 0.50, dùng walk-forward nhiều năm validation, thêm bộ lọc chế độ thị trường, giảm tần suất lệnh, và bootstrap kiểm định chênh lệch Sharpe.
