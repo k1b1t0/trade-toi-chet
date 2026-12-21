@@ -33,19 +33,19 @@
 ## 3. Lộ Trình Các Bước Thực Hiện Chi Tiết (Step-by-Step Checklist)
 
 ### Bước 1: Viết Hàm Quét Ngưỡng Xác Suất (`Threshold Tuning` trên tập `validation` — 0% Data Leak)
-- [ ] Đọc `data/processed/predictions.parquet` và lọc lấy tập **`split == "validation"` (2024), đồng thời purge bỏ 10 phiên cuối năm 2024** (để cửa sổ nắm giữ 10 phiên không tràn sang giá đầu tháng 01/2025 của tập `test`).
-- [ ] Với 2 mô hình chính (`proba_rf` và `proba_lgbm`), quét ngưỡng xác suất $\tau \in [0.50, 0.52, 0.54, \dots, 0.70]$:
+- [x] Đọc `data/processed/predictions.parquet` và lọc lấy tập **`split == "validation"` (2024), đồng thời purge bỏ 10 phiên cuối năm 2024** (để cửa sổ nắm giữ 10 phiên không tràn sang giá đầu tháng 01/2025 của tập `test`).
+- [x] Với 2 mô hình chính (`proba_rf` và `proba_lgbm`), quét ngưỡng xác suất $\tau \in [0.50, 0.52, 0.54, \dots, 0.70]$:
   - Tại mỗi ngưỡng $\tau$, xác định các lệnh mua khi `proba >= tau` (khớp mua ở **`open_{t+1}`** của phiên kế tiếp).
   - Tính:
     - Tổng số lệnh (`total_trades`) và Số lệnh trung bình mỗi ngày (`avg_trades_per_day`).
     - Độ chuẩn (`precision`: tỷ lệ lệnh đạt lợi nhuận $> +1.5\%$) và Tỷ lệ thắng sau phí (`win_rate`: tỷ lệ lệnh có lợi nhuận ròng sau khi trừ $0.40\%$ phí/thuế $> 0$).
     - Lợi nhuận ròng và chỉ số `CAGR` theo mô phỏng vốn cố định (Fixed Capital Simulation giống Module 4).
-- [ ] Lưu bảng kết quả quét ngưỡng ra `data/processed/threshold_tuning.csv` và khóa ngưỡng tối ưu $\tau^*$ để chạy ở Bước 2 trên tập `test`.
+- [x] Lưu bảng kết quả quét ngưỡng ra `data/processed/threshold_tuning.csv` và khóa ngưỡng tối ưu $\tau^*$ để chạy ở Bước 2 trên tập `test`.
 
 ### Bước 2: Viết Engine Mô Phỏng Danh Mục Chuẩn T+3 (Xấp xỉ bảo thủ T+2.5) & Export `simulate_strategy()`
-- [ ] Thiết lập vốn khởi đầu chuẩn: `initial_capital_vnd = 100_000_000` (100 triệu VNĐ), giới hạn tối đa **10 vị thế mở cùng lúc** (bỏ qua lô 100 & trần/sàn để giữ engine gọn). Đọc `sbv_policy_rate` trực tiếp từ `data/raw/macro.parquet` và giá OHLC từng phiên từ `data/raw/prices.parquet`.
-- [ ] Export 1 hàm dùng chung `simulate_strategy(...)` tại `src/backtesting/` để cả CLI và Tab 4 Streamlit slider cùng gọi.
-- [ ] Thực hiện mô phỏng so sánh **6 Chiến lược** trên tập **`split == "test"` (`>= 2025-01-01`)** với giá khớp mua tại **`open_{t+1}`**:
+- [x] Thiết lập vốn khởi đầu chuẩn: `initial_capital_vnd = 100_000_000` (100 triệu VNĐ), giới hạn tối đa **10 vị thế mở cùng lúc** (bỏ qua lô 100 & trần/sàn để giữ engine gọn). Đọc `sbv_policy_rate` trực tiếp từ `data/raw/macro.parquet` và giá OHLC từng phiên từ `data/raw/prices.parquet`.
+- [x] Export 1 hàm dùng chung `simulate_strategy(...)` tại `src/backtesting/` để cả CLI và Tab 4 Streamlit slider cùng gọi.
+- [x] Thực hiện mô phỏng so sánh **6 Chiến lược** trên tập **`split == "test"` (`>= 2025-01-01`)** với giá khớp mua tại **`open_{t+1}`**:
   1. **`Savings Benchmark (SBV Policy Rate)`**: Lãi kép theo từng phiên từ `sbv_policy_rate` trong `macro.parquet` ($r_{f,\text{daily}} = (1 + r_{\text{annual}})^{1/252} - 1$), Drawdown = `0%`.
   2. **`Buy & Hold VN-Index`**: Mua và nắm giữ chỉ số thị trường chung từ đầu đến cuối kỳ Test.
   3. **`Equal-Weight VN30`**: Phân bổ đều vào 30 mã VN30.
@@ -59,13 +59,13 @@
      - **Tái đầu tư lãi kép (Compounding)**: Cập nhật `NAV` theo từng ngày giao dịch.
 
 ### Bước 3: Xuất Bảng Tổng Hợp & Đường Cong Vốn Cho Người E
-- [ ] Xuất bảng so sánh **6 chiến lược** ra `data/processed/backtest_summary.csv`.
-- [ ] Xuất chuỗi thời gian tài sản ròng hàng ngày (`NAV`) và mức sụt giảm (`Drawdown %`) ra `data/processed/equity_curve.parquet` (gồm đủ `equal_weight_vn30_nav` và `best_model_top3_nav`).
+- [x] Xuất bảng so sánh **6 chiến lược** ra `data/processed/backtest_summary.csv`.
+- [x] Xuất chuỗi thời gian tài sản ròng hàng ngày (`NAV`) và mức sụt giảm (`Drawdown %`) ra `data/processed/equity_curve.parquet` (gồm đủ `equal_weight_vn30_nav` và `best_model_top3_nav`).
 
 ### Bước 4: Hoàn thiện `notebooks/04_backtest_sim.ipynb`
-- [ ] Vẽ biểu đồ 2 trục (Dual-axis Chart) hoặc Bubble Chart: `Threshold` vs `Precision` vs `CAGR` vs `Số lệnh/ngày` (chứng minh vùng tối ưu Sweet Spot trên Validation).
-- [ ] Vẽ biểu đồ đường cong vốn (`Equity Curve`) so sánh **6 chiến lược** với `VN-Index` và `Savings SBV`.
-- [ ] Vẽ biểu đồ `Underwater Drawdown Chart` chứng minh cơ chế `Top-3 + Stop-loss` giúp giảm thiểu rủi ro sụt giảm tài khoản khi thị trường điều chỉnh.
+- [x] Vẽ biểu đồ 2 trục (Dual-axis Chart) hoặc Bubble Chart: `Threshold` vs `Precision` vs `CAGR` vs `Số lệnh/ngày` (chứng minh vùng tối ưu Sweet Spot trên Validation).
+- [x] Vẽ biểu đồ đường cong vốn (`Equity Curve`) so sánh **6 chiến lược** với `VN-Index` và `Savings SBV`.
+- [x] Vẽ biểu đồ `Underwater Drawdown Chart` chứng minh cơ chế `Top-3 + Stop-loss` giúp giảm thiểu rủi ro sụt giảm tài khoản khi thị trường điều chỉnh.
 
 ---
 

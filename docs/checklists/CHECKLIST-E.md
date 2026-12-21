@@ -27,35 +27,35 @@
 ## 3. Lộ Trình Các Bước Thực Hiện Chi Tiết (Step-by-Step Checklist)
 
 ### Bước 1: Khởi tạo `src/config.py` và `scripts/generate_mock_data.py` (Làm đầu tiên trong 15 phút)
-- [ ] Tạo `src/config.py` chứa đúng các hằng số quy định trong [API_CONTRACTS.md](API_CONTRACTS.md).
-- [ ] Viết `scripts/generate_mock_data.py` sinh nhanh bộ dữ liệu giả lập (đúng 100% tên cột và kiểu dữ liệu) vào `data/raw/` và `data/processed/`.
-- [ ] Thông báo cho A, B, C, D kéo code về chạy thử để có dữ liệu mẫu làm việc song song ngay lập tức.
+- [x] Tạo `src/config.py` chứa đúng các hằng số quy định trong [API_CONTRACTS.md](API_CONTRACTS.md).
+- [x] Viết `scripts/generate_mock_data.py` sinh nhanh bộ dữ liệu giả lập (đúng 100% tên cột và kiểu dữ liệu) vào `data/raw/` và `data/processed/`.
+- [x] Thông báo cho A, B, C, D kéo code về chạy thử để có dữ liệu mẫu làm việc song song ngay lập tức.
 
 ### Bước 2: Xây dựng Giao diện `src/dashboard/app.py` (5 Tabs Chuẩn Rubric 9.5 Điểm)
 Thiết kế giao diện sáng sủa, có Sidebar bên trái chọn Mã cổ phiếu VN30 và Tham số mô phỏng, phần chính chia làm **5 Tabs** khớp với 5 phần báo cáo:
 
-- [ ] **Tab 1 — Thu Thập Đa Nguồn & Tin Tức (Bài L2)**:
+- [x] **Tab 1 — Thu Thập Đa Nguồn & Tin Tức (Bài L2)**:
   - Hiển thị 4 thẻ `st.metric`: Số mã cổ phiếu (30 mã VN30), Khoảng thời gian (2019–2026), Tổng số bản ghi giá, Tổng số tin tức tài chính đã cào.
   - Biểu đồ Nến (`go.Candlestick`) của mã cổ phiếu được chọn + Đường `SMA20`, `SMA50` + Khối lượng giao dịch.
   - Bảng tin tức CafeF của mã đó kèm cột màu sắc `sentiment_score` (Xanh: Tích cực, Xám: Trung lập, Đỏ: Tiêu cực).
-- [ ] **Tab 2 — Khám Phá EDA, Phân Cụm K-Means & Đồ Thị Liên Kết (Bài L3, L4, L10-11)**:
+- [x] **Tab 2 — Khám Phá EDA, Phân Cụm K-Means & Đồ Thị Liên Kết (Bài L3, L4, L10-11)**:
   - Biểu đồ Scatter 2D mặt phẳng `PCA (pca_1 vs pca_2)` tô màu theo 4 cụm `K-Means` của 30 mã VN30 (đọc từ `clusters_pca.csv`).
   - Biểu đồ Đồ thị Mạng lưới (`Network Graph` tương quan VN30) và Bảng xếp hạng điểm **PageRank** chỉ ra cổ phiếu dẫn dắt thị trường (đọc từ `graph_pagerank.csv`).
-- [ ] **Tab 3 — Học Máy & Đối Sánh Bài Báo Khoa Học SOTA (Bài L7, L12)**:
+- [x] **Tab 3 — Học Máy & Đối Sánh Bài Báo Khoa Học SOTA (Bài L7, L12)**:
   - Hộp thông tin (`st.info`) trích dẫn bài báo chính **PLOS ONE (2025)** (nhắc thêm *Nature 2024* ở phần Related Work).
   - Bảng Benchmark đối sánh trực tiếp các mô hình (`Linear`, `Logistic`, `Decision Tree`, `Random Forest`, `LightGBM`, `MLP Neural Net`) đọc từ `sota_benchmark.csv`.
   - Biểu đồ cột ngang `Top 15 Feature Importance` đọc từ `feature_importance.csv`.
-- [ ] **Tab 4 — Mô Phỏng Chiến Lược Giao Dịch T+3 / T+2.5 (Bài L12 & SMA M4-5)**:
+- [x] **Tab 4 — Mô Phỏng Chiến Lược Giao Dịch T+3 / T+2.5 (Bài L12 & SMA M4-5)**:
   - Biểu đồ ảnh hưởng của ngưỡng xác suất (`Threshold 0.50 -> 0.70` trên tập Validation) tới `Precision`, `Số lệnh/ngày` và `CAGR` (đọc từ `threshold_tuning.csv`).
   - Bộ thanh trượt tương tác (`st.slider`): Gọi trực tiếp hàm `simulate_strategy()` từ `src/backtesting/` khi giảng viên kéo thử *Ngưỡng xác suất Mua* và *Vốn đầu tư ban đầu (VNĐ)*.
   - Bảng tổng hợp hiệu quả tài chính (`CAGR`, `Sharpe Ratio`, `Max Drawdown`, `Win Rate`) đọc từ `backtest_summary.csv`.
   - Biểu đồ Đường cong tăng trưởng vốn (`Equity Curve`) so sánh 6 chiến lược (đọc từ `equity_curve.parquet`).
-- [ ] **Tab 5 — Khuyến Nghị Tín Hiệu Giao Dịch Mới Nhất**:
+- [x] **Tab 5 — Khuyến Nghị Tín Hiệu Giao Dịch Mới Nhất**:
   - Lọc ngày mới nhất từ `split == "live"` trong `predictions.parquet`, join nhẹ với `features_all.parquet` để lấy `sentiment_score`, xếp hạng giảm dần theo xác suất của model quán quân và hiển thị **Top 3 Cổ phiếu VN30 khuyến nghị giải ngân**, kèm mức giá cắt lỗ (`-7%`) / chốt lời (`+15%`) dự kiến.
 
 ### Bước 3: Viết `main.py` Chạy Tự Động Toàn Bộ Pipeline
-- [ ] Kết nối 4 hàm entrypoint của Người A, B, C, D theo đúng thứ tự trong [API_CONTRACTS.md](API_CONTRACTS.md).
-- [ ] Hỗ trợ cờ `--mode mock` (sinh data mẫu và chạy kiểm thử toàn hệ thống trong 10 giây), `--mode offline` (chạy từ data thật đã lưu trong `data/raw/`), và `--mode live` (kéo data mới nhất rồi chạy toàn bộ pipeline).
+- [x] Kết nối 4 hàm entrypoint của Người A, B, C, D theo đúng thứ tự trong [API_CONTRACTS.md](API_CONTRACTS.md).
+- [x] Hỗ trợ cờ `--mode mock` (sinh data mẫu và chạy kiểm thử toàn hệ thống trong 10 giây), `--mode offline` (chạy từ data thật đã lưu trong `data/raw/`), và `--mode live` (kéo data mới nhất rồi chạy toàn bộ pipeline).
 
 ### Bước 4: Tổng hợp Báo cáo PDF & Slide Thuyết trình (`docs/`)
 - [ ] Biên tập Báo cáo PDF khoảng 20–25 trang theo đúng 6 chương yêu cầu trong Slide `L0-course-inf-vn.pdf` của môn học:
